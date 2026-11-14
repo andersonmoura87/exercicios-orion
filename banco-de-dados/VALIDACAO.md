@@ -41,7 +41,7 @@ Capturas reais no visualizador desses logs: `exercicio-1.png` (carga),
 Não houve fabricação de resultados. Prints de terminal interativo podem ser feitos
 opcionalmente conforme o README se o avaliador exigir esse formato específico.
 
-Limites: servidores compartilhados, portas externas originais preservadas, prod sem
+Limites da validação inicial: servidores compartilhados, portas externas então preservadas, prod sem
 mounts apenas no executor. Há aviso de log do mongosh no filesystem somente leitura.
 O Compose externo contém credenciais fixas e mongo:latest; não foi versionado,
 alterado nem usado como modelo de segurança. Nenhuma credencial foi rotacionada.
@@ -61,3 +61,30 @@ foi encontrado nos arquivos finais; as verificações por padrões não são gar
 absoluta. As capturas anteriores continuam no histórico, que não foi reescrito.
 git diff --check e a revisão do stage precederam os novos commits.
 Sem push, abertura de PR ou merge na main. Revisão externa permanece pendente.
+
+## Correção do acesso PostgreSQL pelo host — 14/11/2026
+
+- Porta 5433 verificada livre por tentativa de bind local antes da alteração.
+- Labels confirmaram o Compose externo em `bootcamp-db/docker-compose.yml`, projeto
+  `bootcamp-db`, serviço `db_postgres`. A configuração efetiva foi comparada antes
+  da recriação: somente a publicação mudou para `127.0.0.1:5433:5432`.
+- Confirmado previamente o mesmo volume `bootcamp-db_postgres_data`, no destino
+  `/var/lib/postgresql/data`; imagem e ambiente permaneceram idênticos.
+- Somente PostgreSQL foi recriado, sem pull/build. Redes dev/prod reconectadas;
+  conexões internas continuam em 5432, sem mudança nos executores ou seus Compose.
+- Comparação antes/depois confirmou mesmo identificador de cluster, volume,
+  ambiente e conteúdo integral das tabelas cursos/alunos nos bancos dev e prod.
+- MongoDB manteve ID, horário de início e mounts. Processos PostgreSQL nativos
+  mantiveram IDs/horários de início e continuaram escutando em 5432.
+- Cliente psql do Windows conectou a `127.0.0.1:5433` com usuário dev, usando senha
+  somente no ambiente temporário do processo, sem exposição em argumentos/logs.
+  Transação READ ONLY confirmou banco/usuário `orion_exercicios_dev`, schema public,
+  porta interna 5432, 3 cursos, 4 alunos, Maria em Ciência de Dados, JOIN com 4
+  linhas e Redes de Computadores sem alunos. Ambos os bancos Docker ficaram healthy.
+- Não houve carga, reset, rotação de senha, exclusão de volume, reinício do MongoDB
+  ou alteração do PostgreSQL nativo. Não foi repetido validar.py, pois ele reexecuta
+  cargas/atualizações; a verificação desta correção foi somente leitura.
+
+O Compose alterado é local e externo ao Git. Este commit atualiza somente os guias.
+As evidências/prints anteriores registram a etapa original e não foram regenerados.
+Não houve push ou merge nesta correção; o PR remoto ainda não inclui este commit.

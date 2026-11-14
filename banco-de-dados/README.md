@@ -42,6 +42,31 @@ gere novos secrets por cima dos antigos e não presuma que editar `.env` altera
 usuários existentes. O provisionador não troca senhas nem remove usuários.
 Uma troca exige procedimento administrativo coordenado e atualização dos secrets.
 
+## Conexão pelo DBeaver no host
+
+Use host `127.0.0.1`, porta `5433`, banco e usuário `orion_exercicios_dev`,
+schema `public`. A senha local está em `banco-de-dados/secrets/dev.pg`;
+não a inclua em prints ou strings de conexão compartilhadas.
+
+O Compose que gerencia o servidor é o externo ao repositório, no diretório
+`bootcamp-db`, projeto `bootcamp-db`, serviço `db_postgres`. A publicação foi
+corrigida em 14/11/2026, recriando somente esse serviço com o mesmo volume
+`bootcamp-db_postgres_data`, sem alterar dados, usuários, credenciais ou imagem.
+As conexões às redes dos executores dev/prod foram preservadas. Caso esse servidor
+seja recriado futuramente, confira essas redes antes de usar os executores.
+
+Com psql instalado no Windows, este comando solicita a senha interativamente:
+
+```powershell
+psql -X -h 127.0.0.1 -p 5433 -U orion_exercicios_dev -d orion_exercicios_dev -W
+```
+
+Dentro do container, use a porta interna 5432:
+
+```powershell
+docker exec -it orion_postgres_db psql -X -h 127.0.0.1 -p 5432 -U orion_exercicios_dev -d orion_exercicios_dev -W
+```
+
 ## Dev, prod e validação
 
 ```powershell
@@ -93,11 +118,11 @@ As asserções falham com saída não zero; a FK inválida é capturada e revert
   persistentes nos volumes anteriores; não são bancos efêmeros nem servidores
   provisionados pelo Compose prod. Essa configuração é didática, não uma implantação
   de produção com gestão de secrets, backups, TLS e alta disponibilidade.
-- As portas já expostas pelo Compose externo (5432/27017) foram preservadas; os
-  executores não publicam portas nem precisam delas. O requisito de portas dev é
-  atendido pela infraestrutura externa, sem duplicação. As publicações existentes
-  não se restringem a loopback; corrigir isso exige uma alteração planejada nessa
-  infraestrutura, fora desta entrega. Novas publicações devem usar `127.0.0.1`.
+- O Compose externo publica PostgreSQL em `127.0.0.1:5433:5432`, evitando colisão
+  com o PostgreSQL nativo do Windows na porta 5432. MongoDB continua na publicação
+  anterior 27017, sem restrição a loopback; ela não foi alterada nesta correção.
+  Os executores não publicam portas. Conexões entre containers continuam usando
+  `postgres:5432`, e o modo `--existentes` usa 5432 dentro do próprio container.
 - `mongosh` em filesystem somente leitura emite aviso sobre `/.mongodb`; autenticação,
   consultas e verificações funcionam. Não foi liberada escrita nem montado tmpfs
   em prod apenas para remover esse aviso.

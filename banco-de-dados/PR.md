@@ -24,7 +24,8 @@ acesso cruzado negado; Compose válidos; builds concluídos; prod com zero mount
 volumes existentes preservados. Evidências textuais e prints em banco-de-dados/evidencias/.
 
 Limites para revisão: isolamento lógico em servidores compartilhados; portas
-externas originais mantidas; sem mounts refere-se ao executor prod. Não é uma stack
+externas: PostgreSQL em loopback 5433 e MongoDB na publicação anterior 27017;
+sem mounts refere-se ao executor prod. Não é uma stack
 de produção real. O aviso de log do mongosh não interfere nas consultas.
 
 Base atualizada: origin/main (61a3c5e) integrada à feature pelo merge fe6d534,
@@ -36,3 +37,9 @@ Os cinco prints foram revisados e recapturados sem abas alheias. Guias, logs e
 arquivos finais passaram pela busca de secrets e URIs com credenciais.
 Sem prints obrigatórios pendentes; revisão externa e publicação ficam para a
 próxima etapa autorizada. Nenhum push, abertura de PR ou merge na main.
+
+Correção local posterior: publicação PostgreSQL alterada somente no Compose externo
+para `127.0.0.1:5433:5432`, preservando volume, dados, credenciais, redes internas,
+MongoDB e PostgreSQL nativo do Windows. Acesso pelo host validado com usuário dev
+e consultas READ ONLY. Documentação atualizada em commit separado, sem novo push
+ou atualização do PR remoto nesta etapa.
