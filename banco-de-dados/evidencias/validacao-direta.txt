@@ -1,0 +1,290 @@
+Validação direta — 16/11/2026
+Banco temporário PostgreSQL: orion_validacao_feedback_20261116_cfd0e2aa
+
+Rodada SQL 1
+
+exercicio-1/01-schema.sql
+BEGIN
+DO
+DO
+COMMIT
+
+exercicio-1/02-carga.sql
+BEGIN
+INSERT 0 3
+INSERT 0 4
+DO
+COMMIT
+ id | nome  |       email       | curso_id
+----+-------+-------------------+----------
+  1 | Maria | maria@example.com |        1
+  2 | João  | joao@example.com  |        1
+  3 | Ana   | ana@example.com   |        2
+  4 | Pedro | pedro@example.com |        2
+(4 rows)
+
+
+exercicio-1/03-verificar.sql
+BEGIN
+DO
+ROLLBACK
+ id | nome  |       email       | curso_id
+----+-------+-------------------+----------
+  1 | Maria | maria@example.com |        1
+  2 | João  | joao@example.com  |        1
+  3 | Ana   | ana@example.com   |        2
+  4 | Pedro | pedro@example.com |        2
+(4 rows)
+
+NOTICE:  OK: curso inexistente rejeitado pela FK
+
+exercicio-2/01-consultas.sql
+BEGIN
+ nome  |     nome_curso
+-------+---------------------
+ Maria | Desenvolvimento Web
+ João  | Desenvolvimento Web
+ Ana   | Ciência de Dados
+ Pedro | Ciência de Dados
+(4 rows)
+
+ nome  |     nome_curso
+-------+---------------------
+ Maria | Desenvolvimento Web
+ João  | Desenvolvimento Web
+(2 rows)
+
+ id | nome  |     nome_curso
+----+-------+---------------------
+  1 | Maria | Desenvolvimento Web
+(1 row)
+
+UPDATE 1
+ id | nome  |    nome_curso
+----+-------+------------------
+  1 | Maria | Ciência de Dados
+(1 row)
+
+ id |      nome_curso
+----+-----------------------
+  3 | Redes de Computadores
+(1 row)
+
+DO
+COMMIT
+
+Rodada SQL 2
+
+exercicio-1/01-schema.sql
+BEGIN
+DO
+DO
+COMMIT
+
+exercicio-1/02-carga.sql
+BEGIN
+INSERT 0 0
+INSERT 0 0
+DO
+COMMIT
+ id | nome  |       email       | curso_id
+----+-------+-------------------+----------
+  1 | Maria | maria@example.com |        2
+  2 | João  | joao@example.com  |        1
+  3 | Ana   | ana@example.com   |        2
+  4 | Pedro | pedro@example.com |        2
+(4 rows)
+
+
+exercicio-1/03-verificar.sql
+BEGIN
+DO
+ROLLBACK
+ id | nome  |       email       | curso_id
+----+-------+-------------------+----------
+  1 | Maria | maria@example.com |        2
+  2 | João  | joao@example.com  |        1
+  3 | Ana   | ana@example.com   |        2
+  4 | Pedro | pedro@example.com |        2
+(4 rows)
+
+NOTICE:  OK: curso inexistente rejeitado pela FK
+
+exercicio-2/01-consultas.sql
+BEGIN
+ nome  |     nome_curso
+-------+---------------------
+ Maria | Ciência de Dados
+ João  | Desenvolvimento Web
+ Ana   | Ciência de Dados
+ Pedro | Ciência de Dados
+(4 rows)
+
+ nome |     nome_curso
+------+---------------------
+ João | Desenvolvimento Web
+(1 row)
+
+ id | nome  |    nome_curso
+----+-------+------------------
+  1 | Maria | Ciência de Dados
+(1 row)
+
+UPDATE 1
+ id | nome  |    nome_curso
+----+-------+------------------
+  1 | Maria | Ciência de Dados
+(1 row)
+
+ id |      nome_curso
+----+-----------------------
+  3 | Redes de Computadores
+(1 row)
+
+DO
+COMMIT
+Banco temporário MongoDB: orion_validacao_feedback_20261116_cfd0e2aa
+
+[
+  {
+    _id: 'post-1',
+    titulo: 'Primeiro post',
+    autor: 'Maria',
+    conteudo: 'Um documento sem tags.'
+  },
+  {
+    _id: 'post-2',
+    titulo: 'Schema flexível',
+    autor: 'João',
+    conteudo: 'Campos podem variar.',
+    tags: [
+      'nosql',
+      'flexivel'
+    ]
+  }
+]
+OK: dois insertOne; primeiro sem tags e segundo com array esperado
+
+Reexecução: falha real esperada (código não zero) com E11000 duplicate key.
+
+[
+  {
+    _id: 'post-1',
+    titulo: 'Primeiro post',
+    autor: 'Maria',
+    conteudo: 'Um documento sem tags.'
+  },
+  {
+    _id: 'post-2',
+    titulo: 'Schema flexível',
+    autor: 'João',
+    conteudo: 'Campos podem variar.',
+    tags: [
+      'nosql',
+      'flexivel'
+    ]
+  }
+]
+OK: dois insertOne; primeiro sem tags e segundo com array esperado
+
+Exercício 4, rodada 1
+Posts com tag nosql
+[
+  {
+    _id: 'post-2',
+    titulo: 'Schema flexível',
+    autor: 'João',
+    conteudo: 'Campos podem variar.',
+    tags: [
+      'nosql',
+      'flexivel'
+    ],
+    comentarios: [
+      {
+        autor: 'Ana',
+        texto: 'Bom exemplo de documento flexível.'
+      }
+    ]
+  }
+]
+Posts de Maria
+[
+  {
+    _id: 'post-1',
+    titulo: 'Primeiro post',
+    autor: 'Maria',
+    conteudo: 'Um documento sem tags.'
+  }
+]
+Posts com comentário de Ana
+[
+  {
+    _id: 'post-2',
+    titulo: 'Schema flexível',
+    autor: 'João',
+    conteudo: 'Campos podem variar.',
+    tags: [
+      'nosql',
+      'flexivel'
+    ],
+    comentarios: [
+      {
+        autor: 'Ana',
+        texto: 'Bom exemplo de documento flexível.'
+      }
+    ]
+  }
+]
+OK: tags, autor e comentário aninhado; sem duplicação
+
+Exercício 4, rodada 2
+Posts com tag nosql
+[
+  {
+    _id: 'post-2',
+    titulo: 'Schema flexível',
+    autor: 'João',
+    conteudo: 'Campos podem variar.',
+    tags: [
+      'nosql',
+      'flexivel'
+    ],
+    comentarios: [
+      {
+        autor: 'Ana',
+        texto: 'Bom exemplo de documento flexível.'
+      }
+    ]
+  }
+]
+Posts de Maria
+[
+  {
+    _id: 'post-1',
+    titulo: 'Primeiro post',
+    autor: 'Maria',
+    conteudo: 'Um documento sem tags.'
+  }
+]
+Posts com comentário de Ana
+[
+  {
+    _id: 'post-2',
+    titulo: 'Schema flexível',
+    autor: 'João',
+    conteudo: 'Campos podem variar.',
+    tags: [
+      'nosql',
+      'flexivel'
+    ],
+    comentarios: [
+      {
+        autor: 'Ana',
+        texto: 'Bom exemplo de documento flexível.'
+      }
+    ]
+  }
+]
+OK: tags, autor e comentário aninhado; sem duplicação
+
+OK: bancos dev/prod existentes preservados.

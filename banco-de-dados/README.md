@@ -86,7 +86,9 @@ Os posts atuais do banco dev já existem: consulte-os com `db.posts.find({})`, s
 repetir a carga. Para uma nova demonstração das inserções, use um banco de atividade
 separado e vazio, autorizado pelo responsável; selecione-o explicitamente no shell.
 Não há limpeza automática. O exercício 4 mantém `updateOne` com `$addToSet`, que
-evita repetir o mesmo comentário. Confira o banco antes de qualquer inserção.
+evita repetir o mesmo comentário. Para colar novamente o arquivo inteiro do
+exercício 4, abra uma nova sessão de shell e selecione o banco novamente, evitando
+redeclaração das constantes JavaScript. Confira o banco antes de qualquer inserção.
 Não apague dados automaticamente nem execute a atividade em outro banco por engano.
 
 Prints históricos preservados: [carga SQL](evidencias/exercicio-1.png),
@@ -98,3 +100,6 @@ e seus resultados. Veja [VALIDACAO.md](VALIDACAO.md).
 Esta é uma configuração didática local. O MongoDB externo ainda possui publicação
 fora de loopback; o Compose e suas credenciais locais não são modelo de produção.
 Os serviços e materiais da pasta `docker/` pertencem a outra atividade e são preservados.
+
+Referências das ferramentas: [execução SQL no DBeaver](https://dbeaver.com/docs/dbeaver/SQL-Execution/)
+e [shell embutido do Compass](https://www.mongodb.com/docs/compass/embedded-shell/).
