@@ -1,4 +1,3 @@
-\set ON_ERROR_STOP on
 BEGIN;
 -- IDs da carga são estáveis; novos IDs gerados começam em 100.
 DO $$

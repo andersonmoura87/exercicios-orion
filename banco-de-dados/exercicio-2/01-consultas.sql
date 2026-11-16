@@ -1,4 +1,3 @@
-\set ON_ERROR_STOP on
 BEGIN;
 SELECT a.nome, c.nome_curso FROM alunos a
 INNER JOIN cursos c ON c.id = a.curso_id ORDER BY a.id;
@@ -7,13 +6,13 @@ SELECT a.nome, c.nome_curso FROM alunos a
 JOIN cursos c ON c.id = a.curso_id
 WHERE c.nome_curso = 'Desenvolvimento Web' ORDER BY a.id;
 
-\echo Maria antes da transferência (em reexecuções, já estará em Ciência de Dados)
+-- Maria antes da transferência (em reexecuções, já estará em Ciência de Dados)
 SELECT a.id, a.nome, c.nome_curso FROM alunos a
 JOIN cursos c ON c.id = a.curso_id WHERE a.id = 1 ORDER BY a.id;
 
 UPDATE alunos SET curso_id = 2 WHERE id = 1;
 
-\echo Maria depois da transferência
+-- Maria depois da transferência
 SELECT a.id, a.nome, c.nome_curso FROM alunos a
 JOIN cursos c ON c.id = a.curso_id WHERE a.id = 1 ORDER BY a.id;
 

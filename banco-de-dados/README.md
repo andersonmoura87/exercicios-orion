@@ -1,141 +1,93 @@
 # Banco de dados
 
-Laboratório de PostgreSQL e MongoDB: tabelas e carga em `exercicio-1/`, JOINs e
-transferência em `exercicio-2/`, documentos flexíveis em `exercicio-3/`, comentários,
-filtros e executor Docker em `exercicio-4/`. Não há API ou servidor HTTP.
+Atividade executada diretamente no DBeaver (SQL) e no shell embutido do MongoDB
+Compass (JavaScript), conectados aos bancos Docker. Requer Docker Desktop com
+Compose v2, DBeaver e MongoDB Compass.
 
-Requer Docker Desktop (Linux), Compose v2 e Python 3.10+ no host, sem pacotes pip.
-Esta entrega reutiliza `orion_postgres_db` (PostgreSQL 16) e `orion_mongo_db`, criados
-pelo Compose externo `<PASTA_DO_LABORATORIO>\docker-compose.yml`.
-Em outro computador, provisione servidores autenticados equivalentes antes de executar.
-O Compose externo e suas credenciais não fazem parte desta entrega.
+## Bancos e conexão local
 
-## Ordem de execução (PowerShell, na raiz do repositório)
+O Compose dos bancos é externo a este repositório. Neste laboratório:
 
 ```powershell
-docker start orion_postgres_db orion_mongo_db
-python banco-de-dados/scripts/provisionar.py
-python banco-de-dados/scripts/executar.py --existentes dev --etapa 1
-python banco-de-dados/scripts/executar.py --existentes dev --etapa 2
-python banco-de-dados/scripts/executar.py --existentes dev --etapa 3
-python banco-de-dados/scripts/executar.py --existentes dev --etapa 4
+Set-Location 'C:\Users\ander\bootcamp-db'
+docker compose -p bootcamp-db -f docker-compose.yml up -d --no-recreate db_postgres db_mongo
+docker compose -p bootcamp-db -f docker-compose.yml config --quiet
 ```
 
-O provisionamento usa os administradores existentes somente para criar bancos e
-usuários `orion_exercicios_dev` e `orion_exercicios_prod`. Ele também conecta os
-servidores a duas redes novas, preservando as conexões e os volumes anteriores.
-Se os containers/admin PostgreSQL tiverem outros nomes, configure `PG_CONTAINER`,
-`PG_ADMIN_USER`, `PG_ADMIN_DATABASE` e `MONGO_CONTAINER` no ambiente do processo.
-O Mongo autentica o administrador em `admin`, usando o ambiente já existente no
-container; o usuário dos exercícios autentica no próprio banco (`authSource`).
+`--no-recreate` preserva os containers e volumes já inicializados. Não use `down -v`.
 
-Secrets aleatórios são gerados em `banco-de-dados/secrets/`; `.env.dev` e `.env.prod`
-também são locais e ignorados. `.env.example` contém apenas placeholders.
-Dev usa arquivos de secrets; prod usa variáveis porque não pode ter mounts.
-Secrets locais do Compose não são um cofre criptografado. Restrinja o acesso aos
-arquivos com as permissões/ACL do sistema e não imprima `docker inspect` completo
-ou `docker compose config` sem `--quiet` (podem mostrar secrets).
+| Campo | DBeaver / PostgreSQL | Compass / MongoDB |
+|---|---|---|
+| Host | 127.0.0.1 | 127.0.0.1 |
+| Porta publicada | 5433 | 27017 |
+| Banco | orion_exercicios_dev | orion_exercicios_dev |
+| Usuário | orion_exercicios_dev | orion_exercicios_dev |
+| Schema / authSource | public | orion_exercicios_dev |
 
-Se a autenticação falhar em banco já inicializado, interrompa e confira com o
-responsável as credenciais reais e os arquivos locais. Não apague volumes, não
-gere novos secrets por cima dos antigos e não presuma que editar `.env` altera
-usuários existentes. O provisionador não troca senhas nem remove usuários.
-Uma troca exige procedimento administrativo coordenado e atualização dos secrets.
+PostgreSQL usa internamente 5432; a porta 5433 evita colisão com o PostgreSQL nativo
+do Windows. No Compass, escolha Username/Password e informe o Authentication Database.
+Os bancos e usuários de exercício já estão provisionados nesta instalação.
 
-## Conexão pelo DBeaver no host
+As senhas locais ficam no clone, em `banco-de-dados/secrets/dev.pg` e
+`banco-de-dados/secrets/dev.mongo`. A pasta do clone existente é
+`C:/Users/ander/exercicios-docker-onion-bootcamp/tmp/publicacao-exercicios-orion`.
+Esses arquivos e os `.env` locais estão ignorados pelo Git; não aparecem no GitHub.
+Digite a senha no campo da ferramenta, sem incluí-la nos prints. Não copie o Compose
+externo com suas credenciais para o Git. Em outra máquina, a configuração de bancos,
+usuários e secrets deve ser feita pelo responsável local antes da atividade;
+editar variáveis de inicialização não altera senhas de bancos já inicializados.
 
-Use host `127.0.0.1`, porta `5433`, banco e usuário `orion_exercicios_dev`,
-schema `public`. A senha local está em `banco-de-dados/secrets/dev.pg`;
-não a inclua em prints ou strings de conexão compartilhadas.
+## Exercícios 1 e 2 no DBeaver
 
-O Compose que gerencia o servidor é o externo ao repositório, no diretório
-`bootcamp-db`, projeto `bootcamp-db`, serviço `db_postgres`. A publicação foi
-corrigida em 14/11/2026, recriando somente esse serviço com o mesmo volume
-`bootcamp-db_postgres_data`, sem alterar dados, usuários, credenciais ou imagem.
-As conexões às redes dos executores dev/prod foram preservadas. Caso esse servidor
-seja recriado futuramente, confira essas redes antes de usar os executores.
+Crie uma conexão PostgreSQL com os dados acima. Abra os arquivos pelo menu File >
+Open File, associe cada editor à conexão e ao banco corretos e execute como script
+SQL (`Alt+X`). Execute um arquivo por vez; em erro, interrompa e faça `ROLLBACK`.
 
-Com psql instalado no Windows, este comando solicita a senha interativamente:
+1. [01-schema.sql](exercicio-1/01-schema.sql)
+2. [02-carga.sql](exercicio-1/02-carga.sql)
+3. [03-verificar.sql](exercicio-1/03-verificar.sql)
+4. [01-consultas.sql](exercicio-2/01-consultas.sql)
 
-```powershell
-psql -X -h 127.0.0.1 -p 5433 -U orion_exercicios_dev -d orion_exercicios_dev -W
+O teste da FK captura a rejeição do curso inexistente e termina com ROLLBACK,
+sem registro residual. As consultas mostram JOINs, filtro por curso, transferência
+por ID e cursos sem alunos. Resultado: 3 cursos, 4 alunos; Maria (id 1) em Ciência
+de Dados (id 2), João em Desenvolvimento Web e Redes de Computadores sem alunos.
+
+## Exercícios 3 e 4 no MongoDB Compass
+
+Conecte com os dados acima, abra **Open MongoDB shell** e selecione explicitamente:
+
+```javascript
+use orion_exercicios_dev
+db.getName()
 ```
 
-Dentro do container, use a porta interna 5432:
+Abra os arquivos em um editor de texto e cole o conteúdo no shell, na ordem:
 
-```powershell
-docker exec -it orion_postgres_db psql -X -h 127.0.0.1 -p 5432 -U orion_exercicios_dev -d orion_exercicios_dev -W
-```
+1. [01-posts.js](exercicio-3/01-posts.js)
+2. [01-consultas.js](exercicio-4/01-consultas.js)
 
-## Dev, prod e validação
+O shell executa comandos JavaScript como `insertOne`, `updateOne` e `find`.
+O campo **Filter** da aba Documents aceita somente o documento do filtro,
+por exemplo `{ tags: "nosql" }`, `{ autor: "Maria" }` ou
+`{ "comentarios.autor": "Ana" }`; não cole nele comandos `db.posts...` ou arquivos JS.
+Esperado: dois posts, primeiro sem tags, segundo com as tags nosql/flexivel;
+o exercício 4 adiciona um comentário de Ana e consulta tag, autor e campo aninhado.
 
-```powershell
-$dev = 'banco-de-dados/exercicio-4/docker-compose.dev.yml'
-$prod = 'banco-de-dados/exercicio-4/docker-compose.prod.yml'
-docker compose --env-file banco-de-dados/.env.dev -f $dev config --quiet
-docker compose --env-file banco-de-dados/.env.prod -f $prod config --quiet
-docker compose --env-file banco-de-dados/.env.dev -f $dev build
-docker compose --env-file banco-de-dados/.env.prod -f $prod build
-docker compose --env-file banco-de-dados/.env.dev -f $dev up --abort-on-container-exit --exit-code-from exercicios
-docker compose --env-file banco-de-dados/.env.prod -f $prod up --abort-on-container-exit --exit-code-from exercicios
-python banco-de-dados/scripts/validar.py
-```
+## Reexecução e evidências
 
-O último comando executa os dois projetos simultaneamente, duas vezes, verifica
-isolamento e mounts e grava saídas reais sanitizadas em `evidencias/`. Precisa das
-duas imagens já construídas. Os executores são tarefas e terminam com código zero;
-os bancos continuam ativos. Não é preciso reconstruir os bancos para repetir.
-Para rodar só uma etapa via Compose: `docker compose --env-file ... -f ... run --rm exercicios --etapa 2`.
-Para repetir todas sem build: `python banco-de-dados/scripts/executar.py --existentes dev`.
-Os arquivos SQL/JS também podem ser executados diretamente em sessões autenticadas
-de `psql`/`mongosh`, na ordem dos exercícios; o executor só fornece conexão e ordem.
+SQL aceita o schema esperado e evita duplicar os IDs da carga; o exercício 2 mantém
+Maria no destino em reexecuções. Para demonstrar antes/depois sem alteração permanente,
+prepare o cenário em uma transação e finalize com ROLLBACK, identificando a preparação.
+Confira o banco e os documentos existentes antes de repetir qualquer inserção MongoDB.
+Não apague dados automaticamente nem execute a atividade em outro banco por engano.
 
-Resultados: 3 cursos, 4 alunos, JOIN com 4 linhas, Maria (id 1) transferida para
-Ciência de Dados (id 2), João permanece em Desenvolvimento Web e Redes de
-Computadores não tem alunos. Mongo contém 2 posts: o primeiro sem `tags`, o segundo
-com `['nosql','flexivel']` e um comentário de Ana, encontrado por campo aninhado.
-As asserções falham com saída não zero; a FK inválida é capturada e revertida.
+Prints históricos preservados: [carga SQL](evidencias/exercicio-1.png),
+[FK, JOINs e transferência](evidencias/exercicio-2.png) e
+[comentários e filtros MongoDB](evidencias/exercicio-4.png).
+O print do exercício 3 precisa ser atualizado para mostrar as chamadas de inserção
+e seus resultados. Veja [VALIDACAO.md](VALIDACAO.md).
 
-## Decisões e limites
-
-- `text`, `NOT NULL`, PK e FK expressam os campos obrigatórios; não há unicidade de
-  nome/email inventada. IDs de exemplo são estáveis e identities novas começam em
-  100. A transferência usa IDs, consultas usam ordenação explícita.
-- A DDL verifica estrutura e constraints existentes; carga SQL usa transação e
-  compara conteúdo antes de concluir. Reexecução mantém a transferência de Maria:
-  o estado anterior inicial só aparece na primeira execução em banco novo.
-- Mongo usa `$setOnInsert` e `$addToSet`, sem validação rígida ou transações
-  multidocumento. Dados incompatíveis geram erro; não há reset automático.
-- Os projetos `orion-bd-dev` e `orion-bd-prod` têm redes, usuários e bancos distintos.
-  Os servidores físicos são compartilhados: falhas/reinícios deles afetam ambos.
-  Esse é isolamento lógico, não uma fronteira física contra administrador do Docker.
-- Dev monta o código somente leitura. Prod contém apenas ferramentas cliente e
-  scripts na imagem final, sem mounts, inclusive sem volumes anônimos herdados da
-  imagem Mongo. O build copia somente `mongosh` da imagem oficial `mongo:8.0` para
-  Ubuntu 24.04; não muda a versão dos servidores. As imagens definidas nesta
-  entrega não usam `latest`.
-- “Sem montar volumes” aplica-se ao executor prod. Os bancos externos continuam
-  persistentes nos volumes anteriores; não são bancos efêmeros nem servidores
-  provisionados pelo Compose prod. Essa configuração é didática, não uma implantação
-  de produção com gestão de secrets, backups, TLS e alta disponibilidade.
-- O Compose externo publica PostgreSQL em `127.0.0.1:5433:5432`, evitando colisão
-  com o PostgreSQL nativo do Windows na porta 5432. MongoDB continua na publicação
-  anterior 27017, sem restrição a loopback; ela não foi alterada nesta correção.
-  Os executores não publicam portas. Conexões entre containers continuam usando
-  `postgres:5432`, e o modo `--existentes` usa 5432 dentro do próprio container.
-- `mongosh` em filesystem somente leitura emite aviso sobre `/.mongodb`; autenticação,
-  consultas e verificações funcionam. Não foi liberada escrita nem montado tmpfs
-  em prod apenas para remover esse aviso.
-
-## Evidências e revisão
-
-Consulte [VALIDACAO.md](VALIDACAO.md), `evidencias/dev.txt`, `evidencias/prod.txt` e
-`evidencias/isolamento.txt`. Os logs dev/prod foram renovados após o merge;
-`evidencias/prod-inicial.txt` preserva a primeira execução e a transferência inicial. Os PNGs são capturas reais desses logs no Bloco de notas,
-não imagens geradas. Os quatro exercícios e o isolamento têm prints; nenhuma captura
-está pendente. Se forem exigidos prints de execução interativa no terminal em vez
-do visualizador de logs, execute os comandos acima e capture somente os resultados,
-sem `.env`, comandos administrativos ou inspeções completas com credenciais.
-
-O texto sugerido para PR está em [PR.md](PR.md). A feature recebeu `origin/main` por merge, preservando os commits anteriores.
-Não houve push, abertura de PR ou merge na main; a main local permanece intacta.
+Esta é uma configuração didática local. O MongoDB externo ainda possui publicação
+fora de loopback; o Compose e suas credenciais locais não são modelo de produção.
+Os serviços e materiais da pasta `docker/` pertencem a outra atividade e são preservados.

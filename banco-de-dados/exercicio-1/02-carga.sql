@@ -1,4 +1,3 @@
-\set ON_ERROR_STOP on
 BEGIN;
 INSERT INTO cursos (id, nome_curso) VALUES
   (1, 'Desenvolvimento Web'), (2, 'Ciência de Dados'), (3, 'Redes de Computadores')
