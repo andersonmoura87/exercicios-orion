@@ -13,6 +13,10 @@ JavaScript no shell do Compass, conectados aos bancos Docker existentes. Remove
 a camada auxiliar de execução e suas definições de imagem/Compose, preservando
 os serviços de banco, volumes, dados, usuários e secrets locais.
 
+O exercício 3 passa a usar duas chamadas explícitas insertOne e find({}), com
+IDs compatíveis com o exercício 4. Reexecução com os mesmos IDs gera erro de chave
+duplicada; nenhum erro é convertido em sucesso e não há limpeza automática.
+
 Preserva as soluções SQL aprovadas e as consultas do exercício 4. Retira somente
 metacomandos específicos do psql para permitir a execução dos arquivos no DBeaver.
 O guia orienta conexões, arquivos, ordem, credenciais locais e captura de evidências.

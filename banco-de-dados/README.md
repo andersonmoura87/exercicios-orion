@@ -79,7 +79,14 @@ o exercício 4 adiciona um comentário de Ana e consulta tag, autor e campo anin
 SQL aceita o schema esperado e evita duplicar os IDs da carga; o exercício 2 mantém
 Maria no destino em reexecuções. Para demonstrar antes/depois sem alteração permanente,
 prepare o cenário em uma transação e finalize com ROLLBACK, identificando a preparação.
-Confira o banco e os documentos existentes antes de repetir qualquer inserção MongoDB.
+O exercício 3 usa duas chamadas explícitas `insertOne`. Essa operação não é
+idempotente: sem `_id` fixo, repetições podem duplicar documentos; neste exercício,
+os IDs fixos causam erro de chave duplicada ao repetir, e o erro não é sucesso.
+Os posts atuais do banco dev já existem: consulte-os com `db.posts.find({})`, sem
+repetir a carga. Para uma nova demonstração das inserções, use um banco de atividade
+separado e vazio, autorizado pelo responsável; selecione-o explicitamente no shell.
+Não há limpeza automática. O exercício 4 mantém `updateOne` com `$addToSet`, que
+evita repetir o mesmo comentário. Confira o banco antes de qualquer inserção.
 Não apague dados automaticamente nem execute a atividade em outro banco por engano.
 
 Prints históricos preservados: [carga SQL](evidencias/exercicio-1.png),
