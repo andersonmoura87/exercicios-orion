@@ -62,17 +62,79 @@ use orion_exercicios_dev
 db.getName()
 ```
 
-Abra os arquivos em um editor de texto e cole o conteúdo no shell, na ordem:
+O shell executa comandos JavaScript. O campo **Filter** da aba Documents aceita
+somente documentos de filtro, por exemplo `{ tags: "nosql" }`; não execute comandos
+`db.posts...` nesse campo. Os arquivos SQL são executados no DBeaver, e os JS são
+executados exclusivamente no shell embutido do Compass neste roteiro.
 
-1. [01-posts.js](exercicio-3/01-posts.js)
-2. [01-consultas.js](exercicio-4/01-consultas.js)
+### Preparação seletiva para repetir as inserções — exige confirmação
 
-O shell executa comandos JavaScript como `insertOne`, `updateOne` e `find`.
-O campo **Filter** da aba Documents aceita somente o documento do filtro,
-por exemplo `{ tags: "nosql" }`, `{ autor: "Maria" }` ou
-`{ "comentarios.autor": "Ana" }`; não cole nele comandos `db.posts...` ou arquivos JS.
-Esperado: dois posts, primeiro sem tags, segundo com as tags nosql/flexivel;
-o exercício 4 adiciona um comentário de Ana e consulta tag, autor e campo aninhado.
+O banco dev já contém os IDs do exercício. Antes de qualquer mudança, execute
+somente estas consultas no shell do Compass:
+
+```javascript
+db.getName()
+db.posts.find({ _id: { $in: ['post-1', 'post-2'] } }).sort({ _id: 1 })
+db.posts.countDocuments({ _id: { $nin: ['post-1', 'post-2'] } })
+```
+
+Confira os documentos completos, inclusive comentários, e guarde uma cópia local
+fora do Git antes da preparação. A inspeção de 16/11/2026 encontrou dois posts:
+post-1 sem tags; post-2 com tags nosql/flexivel e um comentário de Ana. Não havia
+outros documentos. Reconfira esse estado imediatamente antes de prosseguir.
+
+**Não execute o próximo bloco sem confirmar explicitamente a remoção desses dois
+posts.** Ele é uma preparação manual excepcional para os prints, não parte do
+arquivo de inserção nem uma limpeza automática:
+
+```javascript
+if (db.getName() === 'orion_exercicios_dev') {
+  db.posts.deleteMany({ _id: { $in: ['post-1', 'post-2'] } });
+} else {
+  throw new Error('Pare: banco diferente do dev autorizado');
+}
+```
+
+Esperado após autorização: `acknowledged: true`, `deletedCount: 2`. Somente esses
+IDs são removidos, incluindo os comentários neles contidos. Outros documentos,
+coleções, bancos, usuários e credenciais não são alterados. Não há rollback dessa
+exclusão em MongoDB standalone; os dois posts serão reinseridos a seguir, e o
+comentário de Ana será recriado pelo exercício 4. Não use dropDatabase, drop ou
+um filtro vazio de exclusão.
+
+Depois da preparação autorizada, confira que os IDs ficaram livres e que a
+quantidade dos demais documentos permaneceu igual à leitura anterior:
+
+```javascript
+db.posts.countDocuments({ _id: { $in: ['post-1', 'post-2'] } })
+db.posts.countDocuments({ _id: { $nin: ['post-1', 'post-2'] } })
+```
+
+O primeiro resultado deve ser 0. Na inspeção registrada, o segundo também era 0.
+Se o estado tiver mudado ou o retorno da exclusão divergir do esperado, pare e
+confira antes de inserir. A preparação está pendente de autorização; este guia
+não significa que ela tenha sido executada.
+
+### Execução pessoal e prints no Compass
+
+Abra [01-posts.js](exercicio-3/01-posts.js) em um editor de texto. Após a preparação
+seletiva autorizada, copie os blocos para o shell do Compass **um por vez**:
+
+1. Execute apenas o primeiro `db.posts.insertOne({ ... })`. Capture o comando e
+   seu retorno `acknowledged: true`, `insertedId: 'post-1'`.
+2. Execute apenas o segundo `db.posts.insertOne({ ... })`. Capture o comando e
+   seu retorno `acknowledged: true`, `insertedId: 'post-2'`.
+3. Execute `db.posts.find({})`. Capture os dois documentos: o primeiro sem tags,
+   o segundo com tags como array `['nosql', 'flexivel']`. Se necessário, use
+   `.toArray()` para expandir a visualização; mantenha find({}) visível no print.
+4. Só então abra [01-consultas.js](exercicio-4/01-consultas.js), copie seu conteúdo
+   para o mesmo shell e execute. O updateOne adiciona o comentário de Ana, e as
+   consultas mostram posts por tag, autor e campo de comentário aninhado. Capture
+   os resultados e a mensagem final de verificação.
+
+Não cole o arquivo inteiro do exercício 3 de uma vez se precisar capturar cada
+retorno de insertOne separadamente. Não rode as inserções novamente depois dos
+prints: IDs repetidos causam erro de chave duplicada, que não é sucesso.
 
 ## Reexecução e evidências
 
@@ -82,9 +144,9 @@ prepare o cenário em uma transação e finalize com ROLLBACK, identificando a p
 O exercício 3 usa duas chamadas explícitas `insertOne`. Essa operação não é
 idempotente: sem `_id` fixo, repetições podem duplicar documentos; neste exercício,
 os IDs fixos causam erro de chave duplicada ao repetir, e o erro não é sucesso.
-Os posts atuais do banco dev já existem: consulte-os com `db.posts.find({})`, sem
-repetir a carga. Para uma nova demonstração das inserções, use um banco de atividade
-separado e vazio, autorizado pelo responsável; selecione-o explicitamente no shell.
+Para refazer os prints no dev, siga somente a preparação seletiva acima, após
+confirmação explícita, e execute pessoalmente cada bloco no shell do Compass.
+A remoção preparatória não pertence ao script de inserção e não deve ser automática.
 Não há limpeza automática. O exercício 4 mantém `updateOne` com `$addToSet`, que
 evita repetir o mesmo comentário. Para colar novamente o arquivo inteiro do
 exercício 4, abra uma nova sessão de shell e selecione o banco novamente, evitando

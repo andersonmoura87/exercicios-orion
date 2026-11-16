@@ -52,8 +52,10 @@ no DBeaver ou Compass. O README orienta a execução manual nessas ferramentas.
 
 ## Prints a atualizar no MongoDB Compass
 
-Em banco de atividade novo, vazio e autorizado, com credencial que possa escrever
-nele, selecione o banco no shell e capture, antes de executar o exercício 4:
+No shell embutido do Compass, selecione orion_exercicios_dev. Os IDs já existem:
+antes de repetir as inserções, siga a preparação seletiva descrita no README,
+removendo apenas post-1 e post-2 depois de confirmação explícita. Essa preparação
+não foi executada nesta etapa. Depois, capture, antes de executar o exercício 4:
 
 1. Primeira chamada insertOne completa, com o post-1 sem tags, e o retorno
    acknowledged: true / insertedId: post-1.
@@ -62,10 +64,25 @@ nele, selecione o banco no shell e capture, antes de executar o exercício 4:
 3. db.posts.find({}) com os dois documentos visíveis, comprovando a diferença
    estrutural. O campo Filter da aba Documents não executa esses comandos.
 
-Não repita insertOne no dev atual, onde os IDs já existem, e não apague a coleção
+Não repita insertOne no dev enquanto os IDs existirem, e não apague a coleção
 para obter o print. Depois, o exercício 4 pode ser demonstrado nesse mesmo banco.
 Se forem exigidas capturas recentes nas interfaces, refaça também SQL e exercício 4;
 os três PNGs preservados são históricos e não comprovam uso das interfaces nesta etapa.
 
 Sem push, atualização do PR remoto ou merge. O commit local anterior de porta 5433
 foi preservado, e as correções permanecem na branch do PR #2 aberto.
+
+## Inspeção pelo Compass e roteiro final — 16/11/2026
+
+O script atualizado foi lido e os documentos dev foram consultados diretamente
+no shell embutido do MongoDB Compass, sem cliente de terminal. Resultado: 2 posts,
+os IDs post-1/post-2, nenhum outro documento; post-1 sem tags e post-2 com tags
+nosql/flexivel e um comentário de Ana. Foram usados apenas find e countDocuments.
+
+O README agora descreve DBeaver para os SQL e Compass para os JS. A preparação
+proposta remove somente os dois IDs após confirmação do usuário e inclui leitura
+prévia, cópia local do conteúdo, conferência do banco e contagem dos demais dados.
+Não foi executado deleteMany, insertOne, updateOne ou qualquer limpeza nesta etapa.
+A confirmação está pendente; as inserções e o exercício 4 serão feitos pessoalmente
+pelo usuário, com captura dos respectivos resultados. Os testes psql/mongosh da
+seção anterior são registros históricos, não o caminho final dos exercícios.
