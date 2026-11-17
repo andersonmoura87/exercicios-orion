@@ -24,11 +24,24 @@ orion_exercicios_dev em 127.0.0.1:5433 e o schema public.
 | 002126.png | JOIN com WHERE por Desenvolvimento Web, retornando João | [Filtro](exercicio-2/evidencias/dbeaver-02-filtro.png) |
 | 002205.png | LEFT JOIN com WHERE a.id IS NULL, retornando Redes de Computadores | [Curso sem alunos](exercicio-2/evidencias/dbeaver-03-cursos-sem-alunos.png) |
 
-Essas imagens não comprovam criação de tabelas, execução do UPDATE ou rejeição de
-INSERT pela FK. Maria aparecer no curso 2 é evidência do estado consultado, não
-prova de que uma transferência foi executada no gerenciador. Para as duas capturas
-SQL ainda pendentes, foi preparado o [roteiro DBeaver](ROTEIRO-DBEAVER.md), com
-transações, preparação explícita do cenário e ROLLBACK. Ele não foi executado.
+**Integridade e transferência no DBeaver — 16/11/2026:**
+
+- [Rejeição pela FK](exercicio-1/evidencias/dbeaver-03-fk.png): INSERT com curso inexistente rejeitado com SQLSTATE 23503.
+- [Conferência após rollback](exercicio-1/evidencias/dbeaver-04-fk-sem-residuos.png): total_alunos = 4 e registros_residuais = 0.
+- [Maria antes](exercicio-2/evidencias/dbeaver-04-transferencia-antes.png): curso 1, Desenvolvimento Web, preparado temporariamente dentro da transação.
+- [UPDATE por ID](exercicio-2/evidencias/dbeaver-05-transferencia-update.png): WHERE id = 1 e RETURNING com Maria no curso 2.
+- [Maria depois](exercicio-2/evidencias/dbeaver-06-transferencia-depois.png): Ciência de Dados.
+- [Conferência após rollback](exercicio-2/evidencias/dbeaver-07-transferencia-restaurada.png): Maria no curso 2, estado original anterior à preparação.
+
+O usuário concluiu pessoalmente essas operações no DBeaver seguindo o
+[roteiro transacional](ROTEIRO-DBEAVER.md). Maria já estava no curso 2; a preparação
+no curso 1 e a transferência de volta ao curso 2 ocorreram na mesma transação,
+desfeita com ROLLBACK. As capturas de antes/depois e a conferência final documentam
+a demonstração sem persistir a preparação. A conferência da FK mostra quatro
+alunos e nenhum registro de teste residual. Nesta revisão documental não foram
+executadas operações nos bancos. As imagens foram conferidas visualmente,
+sem edição; apenas a extensão duplicada .png.png foi normalizada, com SHA-256
+preservado. Não é necessário repetir operações ou capturas.
 
 ## Evidências atuais — MongoDB Compass, 16/11/2026
 
@@ -84,12 +97,8 @@ Nenhum teste antigo foi reapresentado como execução atual no gerenciador.
   solicitados; nenhuma repetição de inserção, limpeza ou atualização é necessária.
 - Cursos, alunos, INNER JOIN, filtro e cursos sem alunos: cinco capturas reais do
   DBeaver incorporadas. Não há pendência nem necessidade de refazê-las.
-- FK e transferência de Maria: faltam capturas da execução no DBeaver. O histórico
-  psql permanece preservado, mas não substitui a comprovação no gerenciador.
-  O roteiro preparado permite obter essas evidências sem persistir mudanças;
-  nenhuma operação do roteiro foi executada nesta revisão.
-- Falta revisão/aprovação externa antes da integração à main. Sem push, merge ou
-  auto-merge nesta etapa; o PR remoto não foi atualizado.
+- FK e transferência de Maria: seis capturas atuais do DBeaver incorporadas; rejeição SQLSTATE 23503, ausência de resíduos, cenário temporário, UPDATE por ID, depois e conferência após rollback. Nenhuma captura adicional necessária para esses requisitos.
+- Pendente somente revisão/aprovação externa antes da integração à main. A publicação das correções mantém o PR #2 aberto, sem merge ou auto-merge.
 
 Os links locais dos guias foram conferidos. git diff --check, revisão do stage e
 busca de secrets precedem o commit de evidências/documentação. As capturas contêm

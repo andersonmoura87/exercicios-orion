@@ -118,11 +118,25 @@ psql e exibido em um visualizador de logs; não comprova execução no DBeaver.
 - [Cursos sem alunos](exercicio-2/evidencias/dbeaver-03-cursos-sem-alunos.png): LEFT JOIN
   com WHERE a.id IS NULL retornando Redes de Computadores.
 
-Essas consultas não mostram a execução do UPDATE nem a rejeição da FK. Faltam
-somente essas capturas SQL no DBeaver; não repita os cinco SELECTs para refazer
-imagens já válidas. Use o [roteiro transacional](ROTEIRO-DBEAVER.md), sem metacomandos
-psql, com preparação identificada e ROLLBACK para restaurar o estado atual.
-O roteiro foi apenas preparado, não executado nesta revisão.
+**Integridade e transferência no DBeaver — 16/11/2026:**
+
+- [Rejeição pela FK](exercicio-1/evidencias/dbeaver-03-fk.png): INSERT com curso inexistente rejeitado com SQLSTATE 23503.
+- [Conferência após rollback](exercicio-1/evidencias/dbeaver-04-fk-sem-residuos.png): total_alunos = 4 e registros_residuais = 0.
+- [Maria antes](exercicio-2/evidencias/dbeaver-04-transferencia-antes.png): curso 1, Desenvolvimento Web, preparado temporariamente dentro da transação.
+- [UPDATE por ID](exercicio-2/evidencias/dbeaver-05-transferencia-update.png): WHERE id = 1 e RETURNING com Maria no curso 2.
+- [Maria depois](exercicio-2/evidencias/dbeaver-06-transferencia-depois.png): Ciência de Dados.
+- [Conferência após rollback](exercicio-2/evidencias/dbeaver-07-transferencia-restaurada.png): Maria no curso 2, estado original anterior à preparação.
+
+O usuário concluiu pessoalmente essas operações no DBeaver seguindo o
+[roteiro transacional](ROTEIRO-DBEAVER.md). Maria já estava no curso 2; a preparação
+no curso 1 e a transferência de volta ao curso 2 ocorreram na mesma transação,
+desfeita com ROLLBACK. As capturas de antes/depois e a conferência final documentam
+a demonstração sem persistir a preparação. A conferência da FK mostra quatro
+alunos e nenhum registro de teste residual. Nesta revisão documental não foram
+executadas operações nos bancos. As imagens foram conferidas visualmente,
+sem edição; apenas a extensão duplicada .png.png foi normalizada, com SHA-256
+preservado. Não é necessário repetir operações ou capturas.
+
 Veja o inventário completo em [VALIDACAO.md](VALIDACAO.md).
 
 Configuração didática local: o MongoDB externo mantém sua publicação anterior fora

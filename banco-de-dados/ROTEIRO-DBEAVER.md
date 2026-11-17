@@ -1,6 +1,6 @@
-# DBeaver — capturas pendentes de FK e transferência
+# DBeaver — demonstração transacional de FK e transferência
 
-Roteiro apenas preparado; não executado pelo assistente. Nenhuma carga ou reset é
+Roteiro executado pessoalmente pelo usuário; evidências concluídas no inventário de [validação](VALIDACAO.md). Não repetir nesta entrega. Não executado pelo assistente. Nenhuma carga ou reset é
 necessário. Use o editor SQL do DBeaver conectado a orion_exercicios_dev, schema
 public, PostgreSQL em 127.0.0.1:5433. Não use prod.
 
@@ -51,7 +51,7 @@ VALUES (-1, 'Teste FK', 'teste.fk@example.com', -1);
 Esperado: violação de chave estrangeira, SQLSTATE 23503, informando que curso_id=-1
 não existe em cursos. Outro erro (por exemplo, chave primária duplicada) não
 comprova a FK. Nome sugerido: `dbeaver-03-fk.png`, na pasta de evidências do exercício 1.
-Não há link para esse arquivo, pois a captura ainda não foi fornecida.
+A captura foi incorporada ao inventário de validação.
 
 Depois de fechar o diálogo de erro, recupere a transação e desfaça o teste:
 
@@ -134,7 +134,7 @@ WHERE a.id = 1;
 ```
 
 Esperado: Maria em Ciência de Dados. Capture antes, UPDATE e depois de forma legível.
-Nome sugerido: `dbeaver-04-transferencia.png`, nas evidências do exercício 2.
+As capturas incorporadas são dbeaver-04-transferencia-antes.png, dbeaver-05-transferencia-update.png e dbeaver-06-transferencia-depois.png, nas evidências do exercício 2.
 Se não couber legivelmente, divida em duas imagens; não é preciso repetir operações.
 
 **Obrigatório: desfazer preparação e transferência e conferir restauração:**

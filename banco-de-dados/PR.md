@@ -4,37 +4,53 @@ fix(db): adequa exercícios à execução pelo DBeaver e Compass
 
 # Destino
 
-main — mesma branch feat/exercicios-banco-de-dados do PR #2 aberto.
+main — branch feat/exercicios-banco-de-dados do PR #2.
 
 # Descrição
 
-Aplica o feedback do avaliador: atividade de banco de dados com SQL no DBeaver e
-JavaScript no shell do Compass, conectados aos bancos Docker existentes. Remove
-a camada auxiliar de execução e suas definições de imagem/Compose, preservando
-os serviços de banco, volumes, dados, usuários e secrets locais.
+A atividade passa a ser executada diretamente no DBeaver (SQL) e no shell
+embutido do MongoDB Compass (JS), conectados aos bancos do docker-compose.yml
+local. Remove Python, Dockerfile, imagem e serviços Compose exclusivos do
+executor auxiliar, preservando os bancos, volumes, usuários e credenciais locais.
 
-O exercício 3 passa a usar duas chamadas explícitas insertOne e find({}), com
-IDs compatíveis com o exercício 4. Reexecução com os mesmos IDs gera erro de chave
-duplicada; nenhum erro é convertido em sucesso e não há limpeza automática.
+O exercício 3 usa duas chamadas explícitas insertOne, com post-1 sem tags e
+post-2 com as tags nosql e flexivel, seguidas de find({}). Os IDs continuam
+compatíveis com o exercício 4. Reexecução gera erro de chave duplicada:
+não há limpeza automática nem tratamento desse erro como sucesso.
+As soluções SQL, JOINs, WHERE, UPDATE por ID e os filtros MongoDB aprovados
+foram preservados; somente metacomandos psql foram retirados para uso no DBeaver.
 
-Preserva as soluções SQL aprovadas e as consultas do exercício 4. Retira somente
-metacomandos específicos do psql para permitir a execução dos arquivos no DBeaver.
-O guia orienta conexões, arquivos, ordem, credenciais locais e captura de evidências.
+## Evidências e validação
 
-O Compose externo mantém PostgreSQL em 127.0.0.1:5433 e MongoDB em 27017. A
-configuração é didática local e depende de credenciais provisionadas localmente.
-Os prints históricos válidos permanecem identificados separadamente das sete
-capturas atuais dos exercícios 3 e 4 executados pessoalmente no Compass.
-As verificações e pendências ficam em VALIDACAO.md. Sem push ou merge nesta correção.
+- Onze capturas reais do DBeaver: cursos, alunos, INNER JOIN, filtro por curso,
+  curso sem alunos, rejeição da FK (SQLSTATE 23503), conferência de quatro alunos
+  e zero resíduos, Maria antes, UPDATE por ID com retorno do curso 2, depois e
+  conferência após rollback.
+- Maria já estava no curso 2. O curso 1 foi preparado temporariamente dentro
+  da transação; a transferência para o curso 2 e a preparação foram desfeitas
+  com ROLLBACK, mantendo o estado original.
+- Sete capturas reais do Compass: os dois insertOne e retornos, find dos dois
+  documentos, updateOne e retorno, comentário de Ana e filtros por tag, autor
+  e comentário aninhado.
+- Imagens conferidas visualmente e preservadas sem edição. Links relativos
+  verificados; scripts aprovados e evidências históricas preservados.
+- README, VALIDACAO e roteiros descrevem os gerenciadores, a ordem dos arquivos,
+  a reexecução e os acessos: PostgreSQL 127.0.0.1:5433 (interno 5432) e MongoDB
+  127.0.0.1:27017. Secrets e backups permanecem fora do Git.
+- Revisão do diff/stage, git diff --check e verificação de secrets.
+  Nenhuma operação nos bancos foi repetida na revisão final.
 
-Validação técnica anterior, histórica: Compose válido; SQL em duas rodadas;
-insertOne inicial validado e reexecução rejeitada com E11000; consultas do exercício
-4 aprovadas duas vezes, em banco temporário, sem alterar dados dev/prod.
-Esses testes anteriores não são apresentados como execução nas interfaces.
-Evidências atuais incorporadas: dois insertOne e retornos, find({}), updateOne e
-retorno, documento com comentário e filtros por tag, autor e campo aninhado.
-Os arquivos foram copiados sem edição e os scripts aprovados foram preservados.
-Cinco capturas reais do DBeaver foram incorporadas: cursos, alunos, INNER JOIN,
-filtro por curso e curso sem alunos. Faltam apenas capturas SQL da rejeição pela
-FK e da execução da transferência no DBeaver; existe roteiro com ROLLBACK, não
-executado nesta revisão. Não houve push ou atualização do PR remoto.
+Inventário e links das evidências: [README](README.md) e
+[VALIDACAO](VALIDACAO.md). Os registros históricos do psql e dos
+testes diretos anteriores estão identificados separadamente e não são
+apresentados como execução nos gerenciadores.
+
+## Limitações e pendências
+
+Configuração didática local, não infraestrutura de produção; o Compose dos
+bancos é externo ao repositório e depende dos acessos locais documentados.
+A publicação anterior do MongoDB fora de loopback foi preservada.
+A mensagem final das asserções do exercício 4 não consta dos prints; as capturas
+comprovam os filtros exigidos. Não é necessária captura redundante.
+O PR permanece aberto para revisão e aprovação do avaliador, sem merge
+ou auto-merge.
