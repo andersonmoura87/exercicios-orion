@@ -6,11 +6,11 @@ Pré-requisitos: Docker Desktop com Compose v2, DBeaver e MongoDB Compass.
 
 ## Bancos e acessos
 
-O Compose dos bancos é externo ao repositório, na pasta abaixo. Para subir os
-serviços existentes sem recriar containers ou volumes:
+O Compose dos bancos é externo ao repositório. Abra o terminal na pasta local
+`bootcamp-db`, que contém `docker-compose.yml`, e suba os serviços existentes sem
+recriar containers ou volumes:
 
 ```powershell
-Set-Location 'C:\Users\ander\bootcamp-db'
 docker compose -p bootcamp-db -f docker-compose.yml up -d --no-recreate db_postgres db_mongo
 docker compose -p bootcamp-db -f docker-compose.yml config --quiet
 ```
@@ -29,7 +29,7 @@ PostgreSQL nativo do Windows. Não mude serviços nativos ou volumes para execut
 
 Os usuários e bancos já estão configurados nesta instalação. As senhas ficam no
 clone local em `banco-de-dados/secrets/dev.pg` e `banco-de-dados/secrets/dev.mongo`.
-Clone: `C:/Users/ander/exercicios-docker-onion-bootcamp/tmp/publicacao-exercicios-orion`.
+Esses caminhos são relativos à raiz do clone local `exercicios-orion`.
 Secrets e arquivos `.env` locais são ignorados pelo Git. Digite as senhas nos campos
 das ferramentas; não as inclua nos prints nem copie credenciais para o repositório.
 Em outra máquina, o responsável local deve configurar os acessos previamente;
@@ -106,9 +106,24 @@ reproduzi-las: os dois posts e o comentário já foram criados pelo usuário.
 Preservados como **históricos**, obtidos do visualizador de logs e não do DBeaver
 ou Compass: [carga SQL](evidencias/exercicio-1.png),
 [FK, JOINs e transferência](evidencias/exercicio-2.png) e
-[comentários/filtros](evidencias/exercicio-4.png). Os prints SQL já capturados pelo
-usuário no DBeaver não precisam ser refeitos; ainda não foram incorporados aqui.
-Veja o inventário e as pendências em [VALIDACAO.md](VALIDACAO.md).
+[comentários/filtros](evidencias/exercicio-4.png). O histórico SQL foi produzido no
+psql e exibido em um visualizador de logs; não comprova execução no DBeaver.
+
+**Consultas reais no DBeaver — 14/11/2026:**
+
+- [Cursos](exercicio-1/evidencias/dbeaver-01-cursos.png): SELECT com três cursos.
+- [Alunos](exercicio-1/evidencias/dbeaver-02-alunos.png): SELECT com quatro alunos.
+- [INNER JOIN](exercicio-2/evidencias/dbeaver-01-join.png): quatro alunos com seus cursos.
+- [Filtro por Desenvolvimento Web](exercicio-2/evidencias/dbeaver-02-filtro.png): João.
+- [Cursos sem alunos](exercicio-2/evidencias/dbeaver-03-cursos-sem-alunos.png): LEFT JOIN
+  com WHERE a.id IS NULL retornando Redes de Computadores.
+
+Essas consultas não mostram a execução do UPDATE nem a rejeição da FK. Faltam
+somente essas capturas SQL no DBeaver; não repita os cinco SELECTs para refazer
+imagens já válidas. Use o [roteiro transacional](ROTEIRO-DBEAVER.md), sem metacomandos
+psql, com preparação identificada e ROLLBACK para restaurar o estado atual.
+O roteiro foi apenas preparado, não executado nesta revisão.
+Veja o inventário completo em [VALIDACAO.md](VALIDACAO.md).
 
 Configuração didática local: o MongoDB externo mantém sua publicação anterior fora
 de loopback. Não é infraestrutura de produção. A pasta `docker/` pertence a outra

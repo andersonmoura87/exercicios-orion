@@ -34,5 +34,7 @@ Esses testes anteriores não são apresentados como execução nas interfaces.
 Evidências atuais incorporadas: dois insertOne e retornos, find({}), updateOne e
 retorno, documento com comentário e filtros por tag, autor e campo aninhado.
 Os arquivos foram copiados sem edição e os scripts aprovados foram preservados.
-Prints do DBeaver já capturados pelo usuário ainda precisam ser fornecidos para
-incorporação, se integrarem a entrega. Não houve push ou atualização do PR remoto.
+Cinco capturas reais do DBeaver foram incorporadas: cursos, alunos, INNER JOIN,
+filtro por curso e curso sem alunos. Faltam apenas capturas SQL da rejeição pela
+FK e da execução da transferência no DBeaver; existe roteiro com ROLLBACK, não
+executado nesta revisão. Não houve push ou atualização do PR remoto.

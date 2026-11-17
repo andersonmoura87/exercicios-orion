@@ -3,11 +3,32 @@
 ## Fluxo atual
 
 SQL é executado no DBeaver e JavaScript no shell embutido do MongoDB Compass,
-conectados aos bancos do docker-compose.yml externo em `C:\Users\ander\bootcamp-db`.
+conectados aos bancos do docker-compose.yml externo, na pasta local `bootcamp-db`.
 PostgreSQL: 127.0.0.1:5433, banco/usuário orion_exercicios_dev, schema public.
 MongoDB: 127.0.0.1:27017, banco/usuário e authSource orion_exercicios_dev.
 Os acessos estão no [README](README.md); nenhuma credencial ou cópia de segurança
 integra as evidências. Os exercícios não dependem de Python ou executor auxiliar.
+
+## Evidências atuais — consultas no DBeaver, 14/11/2026
+
+As cinco capturas foram conferidas visualmente e incorporadas no mapeamento
+fornecido pelo usuário. Originais preservados, sem recorte ou edição; hashes
+SHA-256 das origens e cópias conferidos e idênticos. As imagens mostram a conexão
+orion_exercicios_dev em 127.0.0.1:5433 e o schema public.
+
+| Arquivo original (Captura de tela 2026-11-14) | O que efetivamente comprova | Evidência |
+|---|---|---|
+| 001940.png | SELECT de cursos, três linhas: Desenvolvimento Web, Ciência de Dados e Redes de Computadores | [Cursos](exercicio-1/evidencias/dbeaver-01-cursos.png) |
+| 002014.png | SELECT de alunos, quatro linhas; Maria já está no curso 2 | [Alunos](exercicio-1/evidencias/dbeaver-02-alunos.png) |
+| 002055.png | INNER JOIN retornando quatro alunos e respectivos cursos | [JOIN](exercicio-2/evidencias/dbeaver-01-join.png) |
+| 002126.png | JOIN com WHERE por Desenvolvimento Web, retornando João | [Filtro](exercicio-2/evidencias/dbeaver-02-filtro.png) |
+| 002205.png | LEFT JOIN com WHERE a.id IS NULL, retornando Redes de Computadores | [Curso sem alunos](exercicio-2/evidencias/dbeaver-03-cursos-sem-alunos.png) |
+
+Essas imagens não comprovam criação de tabelas, execução do UPDATE ou rejeição de
+INSERT pela FK. Maria aparecer no curso 2 é evidência do estado consultado, não
+prova de que uma transferência foi executada no gerenciador. Para as duas capturas
+SQL ainda pendentes, foi preparado o [roteiro DBeaver](ROTEIRO-DBEAVER.md), com
+transações, preparação explícita do cenário e ROLLBACK. Ele não foi executado.
 
 ## Evidências atuais — MongoDB Compass, 16/11/2026
 
@@ -53,7 +74,7 @@ Prod, secrets, backups e volumes foram preservados.
 - [Registro textual de validação anterior](evidencias/validacao-direta.txt).
 
 Os três PNGs históricos mostram um visualizador de saídas anteriores, não DBeaver
-ou Compass. O registro textual documenta testes anteriores em bancos temporários;
+ou Compass. As evidências SQL históricas de UPDATE e FK foram produzidas no psql. O registro textual documenta testes anteriores em bancos temporários;
 não é caminho de execução dos exercícios e não comprova uso das interfaces.
 Nenhum teste antigo foi reapresentado como execução atual no gerenciador.
 
@@ -61,14 +82,12 @@ Nenhum teste antigo foi reapresentado como execução atual no gerenciador.
 
 - Exercícios 3 e 4: as sete capturas atuais cobrem todos os requisitos MongoDB
   solicitados; nenhuma repetição de inserção, limpeza ou atualização é necessária.
-- Cursos, alunos, INNER JOIN, filtro e cursos sem alunos: o usuário informou que
-  já capturou no DBeaver. Esses arquivos não foram incluídos entre os sete prints
-  MongoDB fornecidos. Se integrarem a entrega, falta incorporar os arquivos já
-  existentes; não precisam ser refeitos.
-- FK e transferência de Maria: há evidência histórica válida. Capturas atuais
-  do DBeaver não foram fornecidas nesta etapa; só falta incorporá-las se já foram
-  realizadas e forem parte da entrega. Não se declara uso do DBeaver com base no
-  PNG histórico do visualizador de logs.
+- Cursos, alunos, INNER JOIN, filtro e cursos sem alunos: cinco capturas reais do
+  DBeaver incorporadas. Não há pendência nem necessidade de refazê-las.
+- FK e transferência de Maria: faltam capturas da execução no DBeaver. O histórico
+  psql permanece preservado, mas não substitui a comprovação no gerenciador.
+  O roteiro preparado permite obter essas evidências sem persistir mudanças;
+  nenhuma operação do roteiro foi executada nesta revisão.
 - Falta revisão/aprovação externa antes da integração à main. Sem push, merge ou
   auto-merge nesta etapa; o PR remoto não foi atualizado.
 
