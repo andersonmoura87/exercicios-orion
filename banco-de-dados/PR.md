@@ -23,11 +23,16 @@ O guia orienta conexões, arquivos, ordem, credenciais locais e captura de evid�
 
 O Compose externo mantém PostgreSQL em 127.0.0.1:5433 e MongoDB em 27017. A
 configuração é didática local e depende de credenciais provisionadas localmente.
-Prints válidos de SQL e exercício 4 são históricos; o exercício 3 exige nova captura.
+Os prints históricos válidos permanecem identificados separadamente das sete
+capturas atuais dos exercícios 3 e 4 executados pessoalmente no Compass.
 As verificações e pendências ficam em VALIDACAO.md. Sem push ou merge nesta correção.
 
-Validação: Compose real válido; SQL executado diretamente em duas rodadas;
+Validação técnica anterior, histórica: Compose válido; SQL em duas rodadas;
 insertOne inicial validado e reexecução rejeitada com E11000; consultas do exercício
-4 aprovadas duas vezes. Testes isolados em orion_validacao_feedback_20261116_cfd0e2aa, sem alterar dados dev/prod.
-Nova captura das duas inserções e de find({}) no Compass permanece pendente;
-não foram fabricadas evidências nem realizados testes nas interfaces nesta etapa.
+4 aprovadas duas vezes, em banco temporário, sem alterar dados dev/prod.
+Esses testes anteriores não são apresentados como execução nas interfaces.
+Evidências atuais incorporadas: dois insertOne e retornos, find({}), updateOne e
+retorno, documento com comentário e filtros por tag, autor e campo aninhado.
+Os arquivos foram copiados sem edição e os scripts aprovados foram preservados.
+Prints do DBeaver já capturados pelo usuário ainda precisam ser fornecidos para
+incorporação, se integrarem a entrega. Não houve push ou atualização do PR remoto.

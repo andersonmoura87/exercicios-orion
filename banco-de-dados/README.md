@@ -1,20 +1,19 @@
 # Banco de dados
 
-Atividade executada diretamente no DBeaver (SQL) e no shell embutido do MongoDB
-Compass (JavaScript), conectados aos bancos Docker. Requer Docker Desktop com
-Compose v2, DBeaver e MongoDB Compass.
+Atividade executada no **DBeaver** (arquivos SQL) e no **shell embutido do MongoDB
+Compass** (arquivos JS), conectados aos bancos do `docker-compose.yml` local.
+Pré-requisitos: Docker Desktop com Compose v2, DBeaver e MongoDB Compass.
 
-## Bancos e conexão local
+## Bancos e acessos
 
-O Compose dos bancos é externo a este repositório. Neste laboratório:
+O Compose dos bancos é externo ao repositório, na pasta abaixo. Para subir os
+serviços existentes sem recriar containers ou volumes:
 
 ```powershell
 Set-Location 'C:\Users\ander\bootcamp-db'
 docker compose -p bootcamp-db -f docker-compose.yml up -d --no-recreate db_postgres db_mongo
 docker compose -p bootcamp-db -f docker-compose.yml config --quiet
 ```
-
-`--no-recreate` preserva os containers e volumes já inicializados. Não use `down -v`.
 
 | Campo | DBeaver / PostgreSQL | Compass / MongoDB |
 |---|---|---|
@@ -24,144 +23,94 @@ docker compose -p bootcamp-db -f docker-compose.yml config --quiet
 | Usuário | orion_exercicios_dev | orion_exercicios_dev |
 | Schema / authSource | public | orion_exercicios_dev |
 
-PostgreSQL usa internamente 5432; a porta 5433 evita colisão com o PostgreSQL nativo
-do Windows. No Compass, escolha Username/Password e informe o Authentication Database.
-Os bancos e usuários de exercício já estão provisionados nesta instalação.
+No Compass, escolha Username/Password e informe o Authentication Database da tabela.
+PostgreSQL permanece em 5432 entre containers; a publicação 5433 evita colisão com
+PostgreSQL nativo do Windows. Não mude serviços nativos ou volumes para executar a atividade.
 
-As senhas locais ficam no clone, em `banco-de-dados/secrets/dev.pg` e
-`banco-de-dados/secrets/dev.mongo`. A pasta do clone existente é
-`C:/Users/ander/exercicios-docker-onion-bootcamp/tmp/publicacao-exercicios-orion`.
-Esses arquivos e os `.env` locais estão ignorados pelo Git; não aparecem no GitHub.
-Digite a senha no campo da ferramenta, sem incluí-la nos prints. Não copie o Compose
-externo com suas credenciais para o Git. Em outra máquina, a configuração de bancos,
-usuários e secrets deve ser feita pelo responsável local antes da atividade;
-editar variáveis de inicialização não altera senhas de bancos já inicializados.
+Os usuários e bancos já estão configurados nesta instalação. As senhas ficam no
+clone local em `banco-de-dados/secrets/dev.pg` e `banco-de-dados/secrets/dev.mongo`.
+Clone: `C:/Users/ander/exercicios-docker-onion-bootcamp/tmp/publicacao-exercicios-orion`.
+Secrets e arquivos `.env` locais são ignorados pelo Git. Digite as senhas nos campos
+das ferramentas; não as inclua nos prints nem copie credenciais para o repositório.
+Em outra máquina, o responsável local deve configurar os acessos previamente;
+editar variáveis de inicialização não muda senhas de bancos já inicializados.
 
-## Exercícios 1 e 2 no DBeaver
+## Exercícios 1 e 2 — DBeaver
 
-Crie uma conexão PostgreSQL com os dados acima. Abra os arquivos pelo menu File >
-Open File, associe cada editor à conexão e ao banco corretos e execute como script
-SQL (`Alt+X`). Execute um arquivo por vez; em erro, interrompa e faça `ROLLBACK`.
+Crie uma conexão PostgreSQL com os dados da tabela. Use File > Open File para abrir
+os arquivos, associe o editor à conexão/banco corretos e execute como script SQL
+(`Alt+X`), um arquivo por vez. Em erro, interrompa e faça `ROLLBACK`.
 
-1. [01-schema.sql](exercicio-1/01-schema.sql)
-2. [02-carga.sql](exercicio-1/02-carga.sql)
-3. [03-verificar.sql](exercicio-1/03-verificar.sql)
-4. [01-consultas.sql](exercicio-2/01-consultas.sql)
+1. [Schema](exercicio-1/01-schema.sql).
+2. [Carga](exercicio-1/02-carga.sql).
+3. [Verificação da FK](exercicio-1/03-verificar.sql).
+4. [JOINs, filtro, transferência e extra](exercicio-2/01-consultas.sql).
 
-O teste da FK captura a rejeição do curso inexistente e termina com ROLLBACK,
-sem registro residual. As consultas mostram JOINs, filtro por curso, transferência
-por ID e cursos sem alunos. Resultado: 3 cursos, 4 alunos; Maria (id 1) em Ciência
-de Dados (id 2), João em Desenvolvimento Web e Redes de Computadores sem alunos.
+Esperado: três cursos, quatro alunos, FK rejeitando curso inexistente sem registro
+residual, Maria (id 1) em Ciência de Dados (id 2), João em Desenvolvimento Web e
+Redes de Computadores sem alunos. A verificação da FK termina com ROLLBACK.
+Schema/carga aceitam reexecução compatível sem duplicar IDs; o exercício 2 mantém
+Maria no destino. Para demonstrar novamente antes/depois, prepare explicitamente
+o cenário dentro de uma transação e finalize com ROLLBACK. Não execute resets.
 
-## Exercícios 3 e 4 no MongoDB Compass
+## Exercício 3 — Compass
 
-Conecte com os dados acima, abra **Open MongoDB shell** e selecione explicitamente:
+Abra **Open MongoDB shell** na conexão e confirme:
 
 ```javascript
 use orion_exercicios_dev
 db.getName()
 ```
 
-O shell executa comandos JavaScript. O campo **Filter** da aba Documents aceita
-somente documentos de filtro, por exemplo `{ tags: "nosql" }`; não execute comandos
-`db.posts...` nesse campo. Os arquivos SQL são executados no DBeaver, e os JS são
-executados exclusivamente no shell embutido do Compass neste roteiro.
+[01-posts.js](exercicio-3/01-posts.js) contém duas chamadas `insertOne` e `find({})`.
+Em uma execução inicial, cole cada insertOne separadamente, capture seu retorno
+e depois execute `db.posts.find({})`. O primeiro post não tem tags; o segundo tem
+`tags: ['nosql', 'flexivel']`.
 
-### Preparação seletiva para repetir as inserções — exige confirmação
+**Estado atual:** o usuário já executou pessoalmente as duas inserções e o find no
+Compass; as duas capturas reais estão incorporadas e listadas abaixo. Não repita
+as inserções nem remova documentos. `insertOne` não é idempotente; repetir estes IDs gera erro de
+chave duplicada, que não deve ser tratado como sucesso. Não há limpeza automática.
+A preparação seletiva anterior foi autorizada e concluída com cópia local fora do
+Git; ela não faz parte do script nem deve ser repetida para esta entrega.
 
-O banco dev já contém os IDs do exercício. Antes de qualquer mudança, execute
-somente estas consultas no shell do Compass:
+## Exercício 4 — Compass
 
-```javascript
-db.getName()
-db.posts.find({ _id: { $in: ['post-1', 'post-2'] } }).sort({ _id: 1 })
-db.posts.countDocuments({ _id: { $nin: ['post-1', 'post-2'] } })
-```
+Os posts já inseridos são a entrada de [01-consultas.js](exercicio-4/01-consultas.js).
+O usuário já executou e capturou a atualização e os três filtros do
+[roteiro](exercicio-4/ROTEIRO-COMPASS.md):
+confirmação do banco, comentário de Ana adicionado ao post-2, leitura de `resultado`,
+documento com comentário e filtros por tag, autor e campo de comentário aninhado.
+O updateOne usa `$addToSet` para não duplicar o mesmo comentário. Se repetir o arquivo
+inteiro, abra uma nova sessão de shell e selecione o banco para evitar redeclarações.
 
-Confira os documentos completos, inclusive comentários, e guarde uma cópia local
-fora do Git antes da preparação. A inspeção de 16/11/2026 encontrou dois posts:
-post-1 sem tags; post-2 com tags nosql/flexivel e um comentário de Ana. Não havia
-outros documentos. Reconfira esse estado imediatamente antes de prosseguir.
+O campo **Filter** da aba Documents aceita apenas documentos de filtro, como
+`{ tags: 'nosql' }` ou `{ 'comentarios.autor': 'Ana' }`. Comandos `insertOne`,
+`updateOne` e `find` devem ser executados no shell, não no campo Filter.
 
-**Não execute o próximo bloco sem confirmar explicitamente a remoção desses dois
-posts.** Ele é uma preparação manual excepcional para os prints, não parte do
-arquivo de inserção nem uma limpeza automática:
+## Evidências
 
-```javascript
-if (db.getName() === 'orion_exercicios_dev') {
-  db.posts.deleteMany({ _id: { $in: ['post-1', 'post-2'] } });
-} else {
-  throw new Error('Pare: banco diferente do dev autorizado');
-}
-```
+**Atuais — execução pessoal no shell embutido do Compass em 16/11/2026:**
 
-Esperado após autorização: `acknowledged: true`, `deletedCount: 2`. Somente esses
-IDs são removidos, incluindo os comentários neles contidos. Outros documentos,
-coleções, bancos, usuários e credenciais não são alterados. Não há rollback dessa
-exclusão em MongoDB standalone; os dois posts serão reinseridos a seguir, e o
-comentário de Ana será recriado pelo exercício 4. Não use dropDatabase, drop ou
-um filtro vazio de exclusão.
+- Exercício 3: [duas inserções e retornos](exercicio-3/evidencias/compass-01-insercoes.png)
+  e [find com os dois documentos completos](exercicio-3/evidencias/compass-02-find.png).
+- Exercício 4: [updateOne e retorno](exercicio-4/evidencias/compass-01-atualizacao.png),
+  [documento com comentário](exercicio-4/evidencias/compass-02-documento-comentario.png),
+  [filtro por tag](exercicio-4/evidencias/compass-03-filtro-tag.png),
+  [filtro por autor](exercicio-4/evidencias/compass-04-filtro-autor.png) e
+  [filtro por comentário aninhado](exercicio-4/evidencias/compass-05-filtro-comentario.png).
 
-Depois da preparação autorizada, confira que os IDs ficaram livres e que a
-quantidade dos demais documentos permaneceu igual à leitura anterior:
+As capturas foram conferidas e copiadas sem edição. Não repita operações para
+reproduzi-las: os dois posts e o comentário já foram criados pelo usuário.
 
-```javascript
-db.posts.countDocuments({ _id: { $in: ['post-1', 'post-2'] } })
-db.posts.countDocuments({ _id: { $nin: ['post-1', 'post-2'] } })
-```
-
-O primeiro resultado deve ser 0. Na inspeção registrada, o segundo também era 0.
-Se o estado tiver mudado ou o retorno da exclusão divergir do esperado, pare e
-confira antes de inserir. A preparação está pendente de autorização; este guia
-não significa que ela tenha sido executada.
-
-### Execução pessoal e prints no Compass
-
-Abra [01-posts.js](exercicio-3/01-posts.js) em um editor de texto. Após a preparação
-seletiva autorizada, copie os blocos para o shell do Compass **um por vez**:
-
-1. Execute apenas o primeiro `db.posts.insertOne({ ... })`. Capture o comando e
-   seu retorno `acknowledged: true`, `insertedId: 'post-1'`.
-2. Execute apenas o segundo `db.posts.insertOne({ ... })`. Capture o comando e
-   seu retorno `acknowledged: true`, `insertedId: 'post-2'`.
-3. Execute `db.posts.find({})`. Capture os dois documentos: o primeiro sem tags,
-   o segundo com tags como array `['nosql', 'flexivel']`. Se necessário, use
-   `.toArray()` para expandir a visualização; mantenha find({}) visível no print.
-4. Só então abra [01-consultas.js](exercicio-4/01-consultas.js), copie seu conteúdo
-   para o mesmo shell e execute. O updateOne adiciona o comentário de Ana, e as
-   consultas mostram posts por tag, autor e campo de comentário aninhado. Capture
-   os resultados e a mensagem final de verificação.
-
-Não cole o arquivo inteiro do exercício 3 de uma vez se precisar capturar cada
-retorno de insertOne separadamente. Não rode as inserções novamente depois dos
-prints: IDs repetidos causam erro de chave duplicada, que não é sucesso.
-
-## Reexecução e evidências
-
-SQL aceita o schema esperado e evita duplicar os IDs da carga; o exercício 2 mantém
-Maria no destino em reexecuções. Para demonstrar antes/depois sem alteração permanente,
-prepare o cenário em uma transação e finalize com ROLLBACK, identificando a preparação.
-O exercício 3 usa duas chamadas explícitas `insertOne`. Essa operação não é
-idempotente: sem `_id` fixo, repetições podem duplicar documentos; neste exercício,
-os IDs fixos causam erro de chave duplicada ao repetir, e o erro não é sucesso.
-Para refazer os prints no dev, siga somente a preparação seletiva acima, após
-confirmação explícita, e execute pessoalmente cada bloco no shell do Compass.
-A remoção preparatória não pertence ao script de inserção e não deve ser automática.
-Não há limpeza automática. O exercício 4 mantém `updateOne` com `$addToSet`, que
-evita repetir o mesmo comentário. Para colar novamente o arquivo inteiro do
-exercício 4, abra uma nova sessão de shell e selecione o banco novamente, evitando
-redeclaração das constantes JavaScript. Confira o banco antes de qualquer inserção.
-Não apague dados automaticamente nem execute a atividade em outro banco por engano.
-
-Prints históricos preservados: [carga SQL](evidencias/exercicio-1.png),
+Preservados como **históricos**, obtidos do visualizador de logs e não do DBeaver
+ou Compass: [carga SQL](evidencias/exercicio-1.png),
 [FK, JOINs e transferência](evidencias/exercicio-2.png) e
-[comentários e filtros MongoDB](evidencias/exercicio-4.png).
-O print do exercício 3 precisa ser atualizado para mostrar as chamadas de inserção
-e seus resultados. Veja [VALIDACAO.md](VALIDACAO.md).
+[comentários/filtros](evidencias/exercicio-4.png). Os prints SQL já capturados pelo
+usuário no DBeaver não precisam ser refeitos; ainda não foram incorporados aqui.
+Veja o inventário e as pendências em [VALIDACAO.md](VALIDACAO.md).
 
-Esta é uma configuração didática local. O MongoDB externo ainda possui publicação
-fora de loopback; o Compose e suas credenciais locais não são modelo de produção.
-Os serviços e materiais da pasta `docker/` pertencem a outra atividade e são preservados.
-
-Referências das ferramentas: [execução SQL no DBeaver](https://dbeaver.com/docs/dbeaver/SQL-Execution/)
-e [shell embutido do Compass](https://www.mongodb.com/docs/compass/embedded-shell/).
+Configuração didática local: o MongoDB externo mantém sua publicação anterior fora
+de loopback. Não é infraestrutura de produção. A pasta `docker/` pertence a outra
+atividade e foi preservada. Os exercícios não dependem de Python, imagem auxiliar
+ou execução dos scripts por clientes de terminal.

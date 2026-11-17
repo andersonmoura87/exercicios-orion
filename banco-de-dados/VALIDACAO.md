@@ -1,88 +1,77 @@
-# Validação e evidências
+# Validação e evidências — correções do PR #2
 
-## Correção de escopo — 16/11/2026
+## Fluxo atual
 
-O PR #2 permanece aberto; as correções ficam na mesma feature, sem reescrever
-commits anteriores. A atividade agora usa os arquivos SQL diretamente no DBeaver
-e os arquivos JS no shell embutido do Compass, com o Compose externo dos bancos.
+SQL é executado no DBeaver e JavaScript no shell embutido do MongoDB Compass,
+conectados aos bancos do docker-compose.yml externo em `C:\Users\ander\bootcamp-db`.
+PostgreSQL: 127.0.0.1:5433, banco/usuário orion_exercicios_dev, schema public.
+MongoDB: 127.0.0.1:27017, banco/usuário e authSource orion_exercicios_dev.
+Os acessos estão no [README](README.md); nenhuma credencial ou cópia de segurança
+integra as evidências. Os exercícios não dependem de Python ou executor auxiliar.
 
-Foram removidos os arquivos da antiga camada de execução e suas evidências de
-ambientes automatizados. Não foram apagados containers, imagens, redes, volumes,
-bancos, usuários ou secrets locais. A publicação PostgreSQL permanece
-127.0.0.1:5433:5432; MongoDB permanece na porta 27017.
+## Evidências atuais — MongoDB Compass, 16/11/2026
 
-As consultas SQL aprovadas foram preservadas. Somente metacomandos exclusivos do
-psql foram retirados para os arquivos funcionarem como SQL no DBeaver. A estrutura,
-constraints, carga, JOINs, WHERE, UPDATE por ID e consulta extra não foram alterados.
+O usuário executou pessoalmente os comandos no shell embutido do Compass, no banco
+orion_exercicios_dev. As sete imagens foram inspecionadas visualmente e copiadas
+sem edição a partir dos arquivos locais fornecidos. A igualdade SHA-256 entre
+originais e cópias foi conferida; não foram simuladas ou geradas capturas.
 
-Os prints SQL `exercicio-1.png` e `exercicio-2.png`, e o print MongoDB do exercício 4,
-permanecem como evidências históricas dos resultados, não como captura de nova
-execução pela interface. A captura antiga do exercício 3 foi retirada: não comprova
-as chamadas de inserção exigidas. As novas evidências desse exercício estão pendentes.
+| Requisito comprovado | Arquivo original (Captura de tela 2026-11-16) | Evidência incorporada |
+|---|---|---|
+| Seleção do banco, dois insertOne, acknowledged true e insertedId post-1/post-2 | 225218.png | [Inserções](exercicio-3/evidencias/compass-01-insercoes.png) |
+| find({}), dois documentos completos, primeiro sem tags e segundo com array nosql/flexivel | 225235.png | [Documentos](exercicio-3/evidencias/compass-02-find.png) |
+| updateOne, acknowledged true, matchedCount 1, modifiedCount 1 e upsertedCount 0 | 225952.png | [Atualização](exercicio-4/evidencias/compass-01-atualizacao.png) |
+| post-2 com comentarios como array de documentos e comentário de Ana | 230016.png | [Comentário](exercicio-4/evidencias/compass-02-documento-comentario.png) |
+| Filtro tags: nosql retornando post-2 | 230040.png | [Tag](exercicio-4/evidencias/compass-03-filtro-tag.png) |
+| Filtro autor: Maria retornando post-1 | 230108.png | [Autor](exercicio-4/evidencias/compass-04-filtro-autor.png) |
+| Filtro comentarios.autor: Ana retornando post-2 | 230131.png | [Campo aninhado](exercicio-4/evidencias/compass-05-filtro-comentario.png) |
 
-## Verificações executadas
+As capturas 222842/222903 da mesma pasta cobrem conteúdo redundante e não foram
+adicionadas. Os originais fornecidos pelo usuário permanecem intocados.
+O print de find precede a atualização e mostra os posts sem comentarios; os prints
+seguintes mostram a adição do comentário pelo exercício 4. Isso corresponde à ordem
+pedida pelo avaliador. O campo upsertedCount: 0 no retorno do updateOne não significa
+que as inserções do exercício 3 usem upsert: elas são chamadas explícitas insertOne.
 
-- Compose real dos bancos validado sem renderizar secrets:
-  `docker compose -p bootcamp-db -f C:\Users\ander\bootcamp-db\docker-compose.yml config --quiet`.
-  A única mensagem foi o aviso de que a chave version é obsoleta; a configuração é válida.
-- Scripts SQL enviados diretamente ao psql no PostgreSQL, na ordem do README,
-  duas vezes: schema, carga, FK com rollback, JOINs, WHERE, UPDATE por ID e extra
-  aprovados. Só metacomandos do psql foram retirados dos arquivos aprovados.
-- Arquivo do exercício 3 executado diretamente com mongosh: duas chamadas insertOne,
-  dois documentos; post-1 sem tags e post-2 com o array nosql/flexivel esperado.
-- Segunda execução do mesmo arquivo retornou código não zero e E11000 duplicate key.
-  A verificação externa confirmou que ainda havia apenas dois documentos; isso é
-  sucesso da asserção de integridade, não sucesso da inserção rejeitada.
-- Exercício 4 executado duas vezes: updateOne com um comentário, filtros por tag,
-  autor e campo aninhado aprovados; nenhuma duplicação do comentário.
-- Banco temporário identificado nos dois servidores: `orion_validacao_feedback_20261116_cfd0e2aa`.
-  Os bancos temporários foram preservados; nenhuma exclusão foi feita. PostgreSQL
-  usou o usuário limitado existente como proprietário; MongoDB usou autenticação
-  administrativa somente para acessar esse banco separado, sem criar novos usuários.
-- Comparações antes/depois dos dados SQL e posts MongoDB confirmaram que os bancos
-  orion_exercicios_dev e orion_exercicios_prod existentes não foram alterados.
-- Prints 1, 2 e 4 e o arquivo JS do exercício 4 são idênticos aos anteriores.
-- Busca de referências quebradas, revisão de links locais e git diff --check
-  concluídas; stage conferido contra secrets locais/dos containers e padrões de tokens.
+O [roteiro do exercício 4](exercicio-4/ROTEIRO-COMPASS.md) permanece como referência
+manual. Os prints comprovam a atualização e os três filtros exigidos. A mensagem
+final das asserções do script não aparece nas capturas recebidas; não se declara
+que ela foi executada no Compass e não se exige nova captura redundante dos filtros.
+Os arquivos SQL e JS aprovados não foram modificados nesta revisão.
 
-O [registro textual](evidencias/validacao-direta.txt) contém saídas reais e o resumo
-da falha esperada. Não foram gerados prints artificiais. Nesta correção, os scripts
-foram verificados nos bancos via psql/mongosh; não foi executado teste de interface
-no DBeaver ou Compass. O README orienta a execução manual nessas ferramentas.
+A preparação seletiva anterior dos dois IDs foi autorizada e realizada pelo Compass
+com backup completo salvo e relido fora do Git. O backup não foi versionado.
+Depois, o usuário fez as inserções e atualização documentadas acima. Nesta revisão
+não foram executados comandos nos bancos, cargas, exclusões, resets ou atualizações.
+Prod, secrets, backups e volumes foram preservados.
 
-## Prints a atualizar no MongoDB Compass
+## Evidências históricas preservadas
 
-No shell embutido do Compass, selecione orion_exercicios_dev. Os IDs já existem:
-antes de repetir as inserções, siga a preparação seletiva descrita no README,
-removendo apenas post-1 e post-2 depois de confirmação explícita. Essa preparação
-não foi executada nesta etapa. Depois, capture, antes de executar o exercício 4:
+- [Carga SQL](evidencias/exercicio-1.png).
+- [FK, JOINs, transferência e curso sem alunos](evidencias/exercicio-2.png).
+- [Comentário e filtros MongoDB](evidencias/exercicio-4.png).
+- [Registro textual de validação anterior](evidencias/validacao-direta.txt).
 
-1. Primeira chamada insertOne completa, com o post-1 sem tags, e o retorno
-   acknowledged: true / insertedId: post-1.
-2. Segunda chamada insertOne completa, com tags como array nosql/flexivel, e o
-   retorno acknowledged: true / insertedId: post-2.
-3. db.posts.find({}) com os dois documentos visíveis, comprovando a diferença
-   estrutural. O campo Filter da aba Documents não executa esses comandos.
+Os três PNGs históricos mostram um visualizador de saídas anteriores, não DBeaver
+ou Compass. O registro textual documenta testes anteriores em bancos temporários;
+não é caminho de execução dos exercícios e não comprova uso das interfaces.
+Nenhum teste antigo foi reapresentado como execução atual no gerenciador.
 
-Não repita insertOne no dev enquanto os IDs existirem, e não apague a coleção
-para obter o print. Depois, o exercício 4 pode ser demonstrado nesse mesmo banco.
-Se forem exigidas capturas recentes nas interfaces, refaça também SQL e exercício 4;
-os três PNGs preservados são históricos e não comprovam uso das interfaces nesta etapa.
+## Cobertura e pendências
 
-Sem push, atualização do PR remoto ou merge. O commit local anterior de porta 5433
-foi preservado, e as correções permanecem na branch do PR #2 aberto.
+- Exercícios 3 e 4: as sete capturas atuais cobrem todos os requisitos MongoDB
+  solicitados; nenhuma repetição de inserção, limpeza ou atualização é necessária.
+- Cursos, alunos, INNER JOIN, filtro e cursos sem alunos: o usuário informou que
+  já capturou no DBeaver. Esses arquivos não foram incluídos entre os sete prints
+  MongoDB fornecidos. Se integrarem a entrega, falta incorporar os arquivos já
+  existentes; não precisam ser refeitos.
+- FK e transferência de Maria: há evidência histórica válida. Capturas atuais
+  do DBeaver não foram fornecidas nesta etapa; só falta incorporá-las se já foram
+  realizadas e forem parte da entrega. Não se declara uso do DBeaver com base no
+  PNG histórico do visualizador de logs.
+- Falta revisão/aprovação externa antes da integração à main. Sem push, merge ou
+  auto-merge nesta etapa; o PR remoto não foi atualizado.
 
-## Inspeção pelo Compass e roteiro final — 16/11/2026
-
-O script atualizado foi lido e os documentos dev foram consultados diretamente
-no shell embutido do MongoDB Compass, sem cliente de terminal. Resultado: 2 posts,
-os IDs post-1/post-2, nenhum outro documento; post-1 sem tags e post-2 com tags
-nosql/flexivel e um comentário de Ana. Foram usados apenas find e countDocuments.
-
-O README agora descreve DBeaver para os SQL e Compass para os JS. A preparação
-proposta remove somente os dois IDs após confirmação do usuário e inclui leitura
-prévia, cópia local do conteúdo, conferência do banco e contagem dos demais dados.
-Não foi executado deleteMany, insertOne, updateOne ou qualquer limpeza nesta etapa.
-A confirmação está pendente; as inserções e o exercício 4 serão feitos pessoalmente
-pelo usuário, com captura dos respectivos resultados. Os testes psql/mongosh da
-seção anterior são registros históricos, não o caminho final dos exercícios.
+Os links locais dos guias foram conferidos. git diff --check, revisão do stage e
+busca de secrets precedem o commit de evidências/documentação. As capturas contêm
+somente dados fictícios dos exercícios e parâmetros locais não secretos.
